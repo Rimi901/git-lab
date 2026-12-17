@@ -1,0 +1,21 @@
+name: Build on Push
+
+# Trigger automatically whenever commits are pushed to the 'main' branch
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    # Run the build inside a fresh Ubuntu Linux runner
+    runs-on: ubuntu-latest
+
+    steps:
+      # Download your repository code onto the runner
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Compile all C source files into a test binary to verify the build succeeds
+      - name: Build project
+        run: gcc -Wall -Wextra *.c -o app_build_test
