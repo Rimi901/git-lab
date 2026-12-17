@@ -1,0 +1,5 @@
+# Linter: checks Python code style, formatting, and common errors
+ruff==0.9.6
+
+# Testing framework: discovers and runs test_*.py or *_test.py files
+pytest==8.3.4
