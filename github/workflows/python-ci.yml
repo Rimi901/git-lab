@@ -1,0 +1,48 @@
+# Human-readable name shown in the GitHub "Actions" tab
+name: Python Lint and Test
+
+# Controls WHEN this workflow automatically runs
+on:
+  push:
+    branches: [ "main" ]       # Runs whenever code is pushed to the main branch
+  pull_request:
+    branches: [ "main" ]       # Runs whenever a pull request targets main
+
+# A job is a group of steps that run on one virtual machine
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest     # Starts a fresh Ubuntu Linux virtual machine
+
+    steps:
+      # Step 1: Download your repository code onto the virtual machine
+      - name: Checkout repository code
+        uses: actions/checkout@v7
+
+      # Step 2: Install Python and set up pip dependency caching
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: "pip"           # Saves downloaded packages between runs to make CI faster
+
+      # Step 3: Install project and testing/linting packages
+      - name: Install dependencies
+        run: |
+          # Upgrade pip itself so package installation is reliable and warning-free
+          python -m pip install --upgrade pip
+          # Install every package listed inside requirements.txt
+          pip install -r requirements.txt
+
+      # Step 4: Lint the Python code
+      - name: Run linter (Ruff)
+        run: |
+          # Check all Python files for lint/style issues; exits with non-zero status if errors are found
+          ruff check .
+          # Check whether files match expected formatting without modifying them
+          ruff format --check .
+
+      # Step 5: Run automated tests
+      - name: Run unit tests (pytest)
+        run: |
+          # Run pytest with verbose (-v) output so each test name and pass/fail status is clearly printed
+          pytest -v
